@@ -38,8 +38,9 @@ func (pe *PolicyEvaluator) HandleFederatedUserMayInvite(ctx context.Context, evt
 
 func (pe *PolicyEvaluator) HandleUserMayInvite(ctx context.Context, inviter, invitee id.UserID, roomID id.RoomID, roomCreator id.UserID) *mautrix.RespError {
 	inviterServer := inviter.Homeserver()
+	inviterIsLocal := pe.IsLocalServer(inviterServer)
 	// We only care about federated invites.
-	if inviterServer == pe.Bot.ServerName && !pe.FilterLocalInvites {
+	if inviterIsLocal && !pe.FilterLocalInvites {
 		return nil
 	}
 
@@ -48,7 +49,7 @@ func (pe *PolicyEvaluator) HandleUserMayInvite(ctx context.Context, inviter, inv
 		Stringer("invitee", invitee).
 		Stringer("room_id", roomID).
 		Logger()
-	if invitee.Homeserver() != pe.Bot.ServerName && inviterServer != pe.Bot.ServerName {
+	if !pe.IsLocalServer(invitee.Homeserver()) && !inviterIsLocal {
 		// This should never happen
 		log.Warn().Msg("Ignoring non-local invite")
 		return nil

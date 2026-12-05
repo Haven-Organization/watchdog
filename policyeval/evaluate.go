@@ -148,7 +148,7 @@ func (pe *PolicyEvaluator) EvaluateAddedRule(ctx context.Context, policy *policy
 		}
 		if !didEval {
 			exact, ok := policy.Pattern.(glob.ExactGlob)
-			if ok && id.UserID(exact).Homeserver() == pe.Bot.ServerName {
+			if ok && pe.IsLocalServer(id.UserID(exact).Homeserver()) {
 				pe.EvaluateUser(ctx, id.UserID(exact), true)
 			}
 		}

@@ -24,7 +24,7 @@ func (pe *PolicyEvaluator) CompileACL() (*event.ServerACLEventContent, time.Dura
 		AllowIPLiterals: false,
 	}
 	for entity, policy := range rules {
-		if policy.Pattern.Match(pe.Bot.ServerName) {
+		if pe.matchesLocalServer(policy.Pattern.Match) {
 			continue
 		}
 		if policy.Recommendation.IsBanOrTakedown() {

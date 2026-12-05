@@ -76,6 +76,9 @@ func (ir *InsecureRegistration) Execute(ctx context.Context, p policyeval.Protec
 	// Check when the last lookup for this server name was
 	target := id.UserID(*p.Evt.StateKey)
 	hs := target.Homeserver()
+	if p.Eval.IsLocalServer(hs) {
+		return false, nil // our own server's registration policy is not this protection's concern
+	}
 	ir.lock.RLock()
 	cached, ok := ir.expire[hs]
 	result, hasResult := ir.cache[hs]

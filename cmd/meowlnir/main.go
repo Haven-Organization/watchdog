@@ -109,6 +109,13 @@ func (m *Meowlnir) Init(configPath string, noSaveConfig bool) {
 	if policylist.HackyRuleFilter != nil && !slices.Contains(policylist.HackyRuleFilter, m.Config.Homeserver.Domain) {
 		policylist.HackyRuleFilter = append(policylist.HackyRuleFilter, m.Config.Homeserver.Domain)
 	}
+	// Watchdog: other server names served by the same homeserver count as local too.
+	policyeval.ExtraLocalServerNames = m.Config.Meowlnir.LocalServerNames
+	for _, name := range m.Config.Meowlnir.LocalServerNames {
+		if policylist.HackyRuleFilter != nil && !slices.Contains(policylist.HackyRuleFilter, name) {
+			policylist.HackyRuleFilter = append(policylist.HackyRuleFilter, name)
+		}
+	}
 	policylist.HackyRuleFilterHashes = exslices.CastFunc(policylist.HackyRuleFilter, func(s string) [32]byte {
 		return util.SHA256String(s)
 	})

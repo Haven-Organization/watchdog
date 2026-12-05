@@ -134,7 +134,7 @@ func filterReason(reason string) string {
 }
 
 func (pe *PolicyEvaluator) maybeApplySuspend(ctx context.Context, userID id.UserID, policy *policylist.Policy) {
-	if userID.Homeserver() != pe.Bot.ServerName {
+	if !pe.IsLocalServer(userID.Homeserver()) {
 		return
 	}
 	plist := pe.GetWatchedListMeta(policy.RoomID)

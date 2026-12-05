@@ -44,6 +44,7 @@ type MeowlnirConfig struct {
 	LoadAllRoomHashes   bool      `yaml:"load_all_room_hashes"`
 	HackyRuleFilter     []string  `yaml:"hacky_rule_filter"`
 	HackyRedactPatterns []string  `yaml:"hacky_redact_patterns"`
+	LocalServerNames    []string  `yaml:"local_server_names"`
 
 	AdminTokens map[id.UserID]string `yaml:"admin_tokens"`
 }
