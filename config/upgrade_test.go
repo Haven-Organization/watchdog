@@ -60,3 +60,13 @@ func TestLocalServerNamesAddedToOldConfig(t *testing.T) {
 		t.Errorf("expected no local server names, got %v", cfg.Meowlnir.LocalServerNames)
 	}
 }
+
+func TestQuietStartupKeptOnUpgrade(t *testing.T) {
+	input := strings.Replace(ExampleConfig, "quiet_startup: false", "quiet_startup: true", 1)
+	if input == ExampleConfig {
+		t.Fatal("example config has no quiet_startup line")
+	}
+	if cfg := upgradeAndParse(t, input); !cfg.Meowlnir.QuietStartup {
+		t.Error("quiet_startup was not kept")
+	}
+}

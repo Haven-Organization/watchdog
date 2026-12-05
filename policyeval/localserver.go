@@ -21,3 +21,7 @@ func (pe *PolicyEvaluator) IsLocalServer(serverName string) bool {
 func (pe *PolicyEvaluator) matchesLocalServer(match func(string) bool) bool {
 	return match(pe.Bot.ServerName) || slices.ContainsFunc(ExtraLocalServerNames, match)
 }
+
+// QuietStartup suppresses the routine startup notices in management rooms.
+// Load failures, initialization errors and the dry run warning are still sent.
+var QuietStartup bool

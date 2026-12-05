@@ -60,6 +60,9 @@ meowlnir:
     # Users on these names are treated as local, like users on homeserver.domain: auto-suspend and
     # invite checks apply to them, and server bans never match them.
     local_server_names: []
+    # If true, management rooms only get a startup notice when loading fails, has errors or dry run is enabled,
+    # instead of "Loading initial state..." and a summary on every start.
+    quiet_startup: false
 
     # If you don't want to or can't give your moderation bot the admin flag in Synapse, but still want
     # to be able to use admin API features, you can specify a custom admin access token here for each bot.

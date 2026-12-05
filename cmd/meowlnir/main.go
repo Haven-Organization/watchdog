@@ -111,6 +111,7 @@ func (m *Meowlnir) Init(configPath string, noSaveConfig bool) {
 	}
 	// Watchdog: other server names served by the same homeserver count as local too.
 	policyeval.ExtraLocalServerNames = m.Config.Meowlnir.LocalServerNames
+	policyeval.QuietStartup = m.Config.Meowlnir.QuietStartup
 	for _, name := range m.Config.Meowlnir.LocalServerNames {
 		if policylist.HackyRuleFilter != nil && !slices.Contains(policylist.HackyRuleFilter, name) {
 			policylist.HackyRuleFilter = append(policylist.HackyRuleFilter, name)

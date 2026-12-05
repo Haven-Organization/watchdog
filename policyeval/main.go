@@ -209,7 +209,9 @@ func (pe *PolicyEvaluator) Load(ctx context.Context) {
 }
 
 func (pe *PolicyEvaluator) tryLoad(ctx context.Context) error {
-	pe.sendNotice(ctx, "Loading initial state...")
+	if !QuietStartup {
+		pe.sendNotice(ctx, "Loading initial state...")
+	}
 	pe.configLock.Lock()
 	defer pe.configLock.Unlock()
 	start := time.Now()
@@ -264,7 +266,9 @@ func (pe *PolicyEvaluator) tryLoad(ctx context.Context) error {
 	if pe.DryRun {
 		msg += "\n\n**Dry run mode is enabled, no actions will be taken.**"
 	}
-	pe.sendNotice(ctx, msg)
+	if !QuietStartup || len(errors) > 0 || pe.DryRun {
+		pe.sendNotice(ctx, msg)
+	}
 	if pls.GetUserLevel(pe.Bot.UserID) >= pls.GetEventLevel(event.StateMSC4391BotCommand) {
 		pe.syncCommandDescriptions(ctx, state[event.StateMSC4391BotCommand])
 	}
