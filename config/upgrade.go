@@ -43,6 +43,7 @@ func upgradeConfig(helper up.Helper) {
 	helper.Copy(up.List, "meowlnir", "hacky_redact_patterns")
 	helper.Copy(up.List|up.Null, "meowlnir", "local_server_names")
 	helper.Copy(up.Bool, "meowlnir", "quiet_startup")
+	helper.Copy(up.Bool, "meowlnir", "buzzar_worlds")
 	helper.Copy(up.Map, "meowlnir", "admin_tokens")
 
 	helper.Copy(up.Str|up.Null, "meowlnir4all", "admin_room")

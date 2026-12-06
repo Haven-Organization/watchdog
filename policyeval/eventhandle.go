@@ -48,6 +48,9 @@ func (pe *PolicyEvaluator) HandleConfigChange(ctx context.Context, evt *event.Ev
 	if output != "" {
 		pe.sendNotice(ctx, output)
 	}
+	if evt.Type == config.StateProtectedRooms {
+		pe.buzzarScheduleAll()
+	}
 }
 
 func (pe *PolicyEvaluator) HandleMember(ctx context.Context, evt *event.Event) {
@@ -75,6 +78,8 @@ func (pe *PolicyEvaluator) HandleMember(ctx context.Context, evt *event.Event) {
 			}
 		}
 	} else {
+		// Someone arrived in or left a Buzzar world: a user ban matching them may need copying.
+		pe.buzzarSchedule(evt.RoomID)
 		checkRules := pe.updateUser(userID, evt.RoomID, content.Membership)
 		if checkRules {
 			pe.EvaluateUser(ctx, userID, false)

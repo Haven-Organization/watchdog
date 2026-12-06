@@ -53,6 +53,7 @@ func (pe *PolicyEvaluator) HandleProtectedRoomMeta(ctx context.Context, evt *eve
 	switch evt.Type {
 	case event.StatePowerLevels:
 		pe.handleProtectedRoomPowerLevels(ctx, evt)
+		pe.BuzzarWorldChanged(evt.RoomID)
 	case event.StateCreate:
 		pe.protectedRoomsLock.Lock()
 		meta, ok := pe.protectedRooms[evt.RoomID]

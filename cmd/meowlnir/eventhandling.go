@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"maps"
+	"slices"
 
 	"github.com/rs/zerolog"
 	"maunium.net/go/mautrix"
@@ -9,6 +11,7 @@ import (
 	"maunium.net/go/mautrix/id"
 
 	"go.mau.fi/meowlnir/config"
+	"go.mau.fi/meowlnir/policyeval"
 )
 
 func (m *Meowlnir) AddEventHandlers() {
@@ -52,6 +55,29 @@ func (m *Meowlnir) AddEventHandlers() {
 	m.EventProcessor.On(event.EventSticker, m.HandleMessage)
 	m.EventProcessor.On(event.EventEncrypted, m.HandleEncrypted)
 	m.EventProcessor.On(event.StateTombstone, m.HandleTombstone)
+	// Watchdog: Buzzar worlds
+	m.EventProcessor.On(policyeval.StateBuzzarWorld, m.HandleBuzzarState)
+	m.EventProcessor.On(policyeval.StateBuzzarWorldModeration, m.HandleBuzzarState)
+	m.EventProcessor.On(event.StateHistoryVisibility, m.HandleBuzzarState)
+}
+
+// HandleBuzzarState passes on changes to a Buzzar world's settings, or to a followed list's visibility.
+func (m *Meowlnir) HandleBuzzarState(ctx context.Context, evt *event.Event) {
+	if evt.StateKey == nil || *evt.StateKey != "" {
+		return
+	}
+	m.MapLock.RLock()
+	protectedRoom, isProtected := m.EvaluatorByProtectedRoom[evt.RoomID]
+	evals := slices.Collect(maps.Values(m.EvaluatorByManagementRoom))
+	m.MapLock.RUnlock()
+	if isProtected {
+		protectedRoom.BuzzarWorldChanged(evt.RoomID)
+	}
+	if evt.Type == event.StateHistoryVisibility {
+		for _, eval := range evals {
+			eval.BuzzarListChanged(evt.RoomID)
+		}
+	}
 }
 
 func (m *Meowlnir) HandleToDeviceEvent(ctx context.Context, evt *event.Event) {
@@ -86,6 +112,7 @@ func (m *Meowlnir) UpdatePolicyList(ctx context.Context, evt *event.Event) {
 	added, removed := m.PolicyStore.Update(evt)
 	for _, eval := range m.EvaluatorByManagementRoom {
 		eval.HandlePolicyListChange(ctx, evt.RoomID, added, removed)
+		eval.BuzzarListChanged(evt.RoomID)
 	}
 }
 

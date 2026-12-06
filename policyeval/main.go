@@ -81,6 +81,8 @@ type PolicyEvaluator struct {
 	createPuppetClient   func(userID id.UserID) *mautrix.Client
 	autoRedactPatterns   []glob.Glob
 	policyServer         *PolicyServer
+
+	buzzar buzzarWorlds
 }
 
 func NewPolicyEvaluator(
@@ -205,6 +207,7 @@ func (pe *PolicyEvaluator) Load(ctx context.Context) {
 		pe.sendNotice(ctx, "Failed to load initial state: %v", err)
 	} else {
 		zerolog.Ctx(ctx).Info().Msg("Loaded initial state")
+		pe.startBuzzarWorlds()
 	}
 }
 

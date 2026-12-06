@@ -63,6 +63,10 @@ meowlnir:
     # If true, management rooms only get a startup notice when loading fails, has errors or dry run is enabled,
     # instead of "Loading initial state..." and a summary on every start.
     quiet_startup: false
+    # If true, protected rooms that are Buzzar worlds get bans copied in from the ban lists each world follows
+    # (its software.haven.world.moderation event) when visitors can't read those lists themselves, and a report
+    # of what was copied that Buzzar's world settings show. The bot needs Moderator power in the worlds.
+    buzzar_worlds: false
 
     # If you don't want to or can't give your moderation bot the admin flag in Synapse, but still want
     # to be able to use admin API features, you can specify a custom admin access token here for each bot.

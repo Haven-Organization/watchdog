@@ -46,6 +46,7 @@ type MeowlnirConfig struct {
 	HackyRedactPatterns []string  `yaml:"hacky_redact_patterns"`
 	LocalServerNames    []string  `yaml:"local_server_names"`
 	QuietStartup        bool      `yaml:"quiet_startup"`
+	BuzzarWorlds        bool      `yaml:"buzzar_worlds"`
 
 	AdminTokens map[id.UserID]string `yaml:"admin_tokens"`
 }
