@@ -1803,6 +1803,10 @@ var cmdLists = &CommandHandler{
 	Func: func(ce *CommandEvent) {
 		ce.Meta.watchedListsLock.RLock()
 		defer ce.Meta.watchedListsLock.RUnlock()
+		if ce.Meta.watchedListsEvent == nil {
+			ce.Reply("No lists found. Use `!lists subscribe` to add a new list.")
+			return
+		}
 		var builder strings.Builder
 		for i, list := range ce.Meta.watchedListsEvent.Lists {
 			builder.WriteString(fmt.Sprintf(
