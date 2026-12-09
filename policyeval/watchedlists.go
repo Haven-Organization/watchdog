@@ -96,12 +96,8 @@ func (pe *PolicyEvaluator) handleWatchedLists(ctx context.Context, evt *event.Ev
 				}
 			}
 			if errMsg == "" && !pe.Store.Contains(listInfo.RoomID) {
-				state, err := pe.Bot.State(ctx, listInfo.RoomID)
-				if err != nil {
-					zerolog.Ctx(ctx).Err(err).Stringer("room_id", listInfo.RoomID).Msg("Failed to load state of watched list")
-				} else {
-					pe.Store.Add(listInfo.RoomID, state)
-				}
+				// Watchdog: a slow list is loaded in the background instead of holding up the management room.
+				pe.loadListState(ctx, listInfo.RoomID, listInfo.Name)
 			}
 			if errMsg != "" {
 				outLock.Lock()
