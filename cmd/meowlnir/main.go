@@ -363,6 +363,9 @@ func (m *Meowlnir) Run(ctx context.Context) {
 
 	go m.AS.Start()
 
+	// Watchdog: before the bots, whose management rooms start loading their lists as soon as they're set up.
+	m.initListReaders(ctx)
+
 	bots, err := m.DB.Bot.GetAll(ctx)
 	if err != nil {
 		m.Log.WithLevel(zerolog.FatalLevel).Err(err).Msg("Failed to get bot list")
@@ -378,7 +381,6 @@ func (m *Meowlnir) Run(ctx context.Context) {
 		}
 	}
 
-	m.initListReaders(ctx)
 	m.EventProcessor.Start(ctx)
 
 	var wg sync.WaitGroup
