@@ -65,8 +65,8 @@ func (pe *PolicyEvaluator) fetchListState(ctx context.Context, roomID id.RoomID)
 	return pe.Bot.State(ctx, roomID)
 }
 
-// resolve maps the configured entries to room IDs, retrying aliases that can't be resolved yet.
-func (lr *ListReader) resolve(ctx context.Context) (pending int) {
+// Resolve maps the configured entries to room IDs, retrying aliases that can't be resolved yet.
+func (lr *ListReader) Resolve(ctx context.Context) (pending int) {
 	lr.lock.Lock()
 	if lr.roomIDs == nil {
 		lr.roomIDs = make(map[id.RoomID]string)
@@ -172,7 +172,7 @@ func changedPolicies(roomID id.RoomID, old, current map[policyStateKey]*event.Ev
 // policies to handle, until ctx is done.
 func (lr *ListReader) Run(ctx context.Context, handle func(ctx context.Context, evt *event.Event)) {
 	log := zerolog.Ctx(ctx)
-	for lr.resolve(ctx) > 0 {
+	for lr.Resolve(ctx) > 0 {
 		select {
 		case <-ctx.Done():
 			return

@@ -92,7 +92,7 @@ func TestListReaderJoinsAndReads(t *testing.T) {
 	hs := newFakeReaderHomeserver(t, ruleJSON("$a", "rule:a", "spam.example"))
 	lr := newTestListReader(t, hs.URL, "#list:list.example")
 	ctx := context.Background()
-	if pending := lr.resolve(ctx); pending != 0 {
+	if pending := lr.Resolve(ctx); pending != 0 {
 		t.Fatalf("%d entries left unresolved", pending)
 	}
 	if listReaderFor(readerListID) != lr {
@@ -157,7 +157,7 @@ func TestListReaderPollsChanges(t *testing.T) {
 	lr := newTestListReader(t, hs.URL, readerListID.String())
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	lr.resolve(ctx)
+	lr.Resolve(ctx)
 	store := policylist.NewStore()
 	state, err := lr.Fetch(ctx, readerListID)
 	if err != nil {

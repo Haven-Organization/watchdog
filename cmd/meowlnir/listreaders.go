@@ -45,6 +45,10 @@ func (m *Meowlnir) initListReaders(ctx context.Context) {
 		}
 		policyeval.ListReaders = append(policyeval.ListReaders, lr)
 		readerCtx := log.With().Stringer("reader", resp.UserID).Logger().WithContext(ctx)
+		// Resolve the reader's rooms now, so the first load of the lists already goes through it.
+		resolveCtx, cancel := context.WithTimeout(readerCtx, 30*time.Second)
+		lr.Resolve(resolveCtx)
+		cancel()
 		go lr.Run(readerCtx, m.UpdatePolicyList)
 		log.Info().Stringer("reader", resp.UserID).Strs("rooms", cfg.Rooms).Msg("List reader ready")
 	}
