@@ -378,6 +378,7 @@ func (m *Meowlnir) Run(ctx context.Context) {
 		}
 	}
 
+	m.initListReaders(ctx)
 	m.EventProcessor.Start(ctx)
 
 	var wg sync.WaitGroup

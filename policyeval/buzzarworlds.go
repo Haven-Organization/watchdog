@@ -339,6 +339,13 @@ func (pe *PolicyEvaluator) buzzarReadList(ctx context.Context, entry string) (id
 	} else {
 		roomID = id.RoomID(entry)
 	}
+	if lr := listReaderFor(roomID); lr != nil {
+		state, err := lr.Fetch(ctx, roomID)
+		if err != nil {
+			return roomID, nil, err
+		}
+		return roomID, buzzarListFromState(state), nil
+	}
 	state, err := pe.Bot.State(ctx, roomID)
 	if err != nil {
 		if _, joinErr := pe.Bot.JoinRoom(ctx, entry, &mautrix.ReqJoinRoom{Via: via}); joinErr != nil {
@@ -349,11 +356,15 @@ func (pe *PolicyEvaluator) buzzarReadList(ctx context.Context, entry string) (id
 			return roomID, nil, err
 		}
 	}
+	return roomID, buzzarListFromState(state), nil
+}
+
+func buzzarListFromState(state map[event.Type]map[string]*event.Event) *buzzarList {
 	list := &buzzarList{rules: buzzarParseRules(state)}
 	if hv, ok := state[event.StateHistoryVisibility][""]; ok {
 		list.readable = hv.Content.AsHistoryVisibility().HistoryVisibility == event.HistoryVisibilityWorldReadable
 	}
-	return roomID, list, nil
+	return list
 }
 
 func buzzarListError(err error) string {

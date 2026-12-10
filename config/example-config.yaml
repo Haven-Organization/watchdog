@@ -67,6 +67,17 @@ meowlnir:
     # (its software.haven.world.moderation event) when visitors can't read those lists themselves, and a report
     # of what was copied that Buzzar's world settings show. The bot needs Moderator power in the worlds.
     buzzar_worlds: false
+    # Other Matrix accounts to read some watched policy lists through, instead of the bot. Useful for a list
+    # the bot's own homeserver can't load. Each reader joins its lists if needed and re-reads them every
+    # poll_minutes (default 5), applying changes like live events. Use a dedicated account: the access token
+    # gives full control of it.
+    #
+    # - homeserver: https://matrix-client.matrix.org
+    #   access_token: syt_...
+    #   rooms: ["#list:example.org"]   # room IDs or aliases, matching lists in watched lists
+    #   via: []                        # servers to join room IDs through
+    #   poll_minutes: 5
+    list_readers: []
 
     # If you don't want to or can't give your moderation bot the admin flag in Synapse, but still want
     # to be able to use admin API features, you can specify a custom admin access token here for each bot.

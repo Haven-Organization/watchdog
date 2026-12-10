@@ -37,7 +37,7 @@ var listRetries sync.Map // listRetryKey → struct{}
 func (pe *PolicyEvaluator) loadListState(ctx context.Context, roomID id.RoomID, name string) bool {
 	loadCtx, cancel := context.WithTimeout(ctx, ListLoadTimeout)
 	defer cancel()
-	state, err := pe.Bot.State(loadCtx, roomID)
+	state, err := pe.fetchListState(loadCtx, roomID)
 	if err == nil {
 		pe.Store.Add(roomID, state)
 		return true
@@ -79,7 +79,7 @@ func (pe *PolicyEvaluator) loadListInBackground(roomID id.RoomID, name string, f
 				}
 				attemptCtx, cancel := context.WithTimeout(ctx, listRetryAttemptTimeout)
 				defer cancel()
-				state, stateErr := pe.Bot.State(attemptCtx, roomID)
+				state, stateErr := pe.fetchListState(attemptCtx, roomID)
 				if stateErr != nil {
 					err = stateErr
 					return

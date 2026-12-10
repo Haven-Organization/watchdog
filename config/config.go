@@ -48,6 +48,8 @@ type MeowlnirConfig struct {
 	QuietStartup        bool      `yaml:"quiet_startup"`
 	BuzzarWorlds        bool      `yaml:"buzzar_worlds"`
 
+	ListReaders []ListReaderConfig `yaml:"list_readers"`
+
 	AdminTokens map[id.UserID]string `yaml:"admin_tokens"`
 }
 
@@ -197,4 +199,13 @@ type Config struct {
 	Database     dbutil.Config      `yaml:"database"`
 	SynapseDB    dbutil.Config      `yaml:"synapse_db"`
 	Logging      zeroconfig.Config  `yaml:"logging"`
+}
+
+// ListReaderConfig is another Matrix account used to read some watched policy lists instead of the bot.
+type ListReaderConfig struct {
+	Homeserver  string   `yaml:"homeserver"`
+	AccessToken string   `yaml:"access_token"`
+	Rooms       []string `yaml:"rooms"`
+	Via         []string `yaml:"via"`
+	PollMinutes int      `yaml:"poll_minutes"`
 }

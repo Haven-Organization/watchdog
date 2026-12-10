@@ -70,3 +70,23 @@ func TestQuietStartupKeptOnUpgrade(t *testing.T) {
 		t.Error("quiet_startup was not kept")
 	}
 }
+
+func TestListReadersKeptOnUpgrade(t *testing.T) {
+	input := strings.Replace(ExampleConfig, "    list_readers: []", `    list_readers:
+        - homeserver: https://hs.example
+          access_token: secret
+          rooms: ["#list:example.org"]
+          poll_minutes: 7`, 1)
+	if input == ExampleConfig {
+		t.Fatal("example config has no list_readers line")
+	}
+	cfg := upgradeAndParse(t, input)
+	if len(cfg.Meowlnir.ListReaders) != 1 {
+		t.Fatalf("list_readers = %+v", cfg.Meowlnir.ListReaders)
+	}
+	lr := cfg.Meowlnir.ListReaders[0]
+	if lr.Homeserver != "https://hs.example" || lr.AccessToken != "secret" || lr.PollMinutes != 7 ||
+		len(lr.Rooms) != 1 || lr.Rooms[0] != "#list:example.org" {
+		t.Errorf("list reader not kept: %+v", lr)
+	}
+}
