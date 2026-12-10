@@ -66,6 +66,10 @@ func (pe *PolicyEvaluator) UpdateACL(ctx context.Context) {
 	log := zerolog.Ctx(ctx)
 	pe.aclLock.Lock()
 	defer pe.aclLock.Unlock()
+	// Watchdog: never send an ACL compiled without one of its lists.
+	if pe.holdBackACL(ctx) {
+		return
+	}
 	newACL, compileDur := pe.CompileACL()
 	pe.protectedRoomsLock.RLock()
 	changedRooms := make(map[id.RoomID][]string, len(pe.protectedRooms))
