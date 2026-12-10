@@ -2186,18 +2186,21 @@ func resolveRoomFull(ce *CommandEvent, room string) (roomID id.RoomID, roomAlias
 			return
 		}
 		roomID = resp.RoomID
-		via = resp.Servers[:min(5, len(resp.Servers))]
+		// Watchdog: try the room's own servers first.
+		via = preferRoomServers(roomAlias, roomID, resp.Servers)
 	} else {
 		roomID = id.RoomID(room)
+		if len(via) == 0 {
+			via = preferRoomServers("", roomID, nil)
+		}
 	}
 	return
 }
 
 func resolveRoomIDOrAlias[T ~string](ce *CommandEvent, room T) (string, []string) {
-	roomID, roomAlias, via := resolveRoomFull(ce, string(room))
-	if roomAlias != "" {
-		return roomAlias.String(), nil
-	}
+	// Watchdog: join by room ID even for aliases, so the room's own servers can be tried first (the homeserver
+	// would otherwise pick servers from the alias itself).
+	roomID, _, via := resolveRoomFull(ce, string(room))
 	return roomID.String(), via
 }
 

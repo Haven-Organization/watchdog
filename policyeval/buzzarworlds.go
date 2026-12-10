@@ -335,7 +335,7 @@ func (pe *PolicyEvaluator) buzzarReadList(ctx context.Context, entry string) (id
 		if err != nil {
 			return "", nil, err
 		}
-		roomID, via = resp.RoomID, resp.Servers
+		roomID, via = resp.RoomID, preferRoomServers(id.RoomAlias(entry), resp.RoomID, resp.Servers)
 	} else {
 		roomID = id.RoomID(entry)
 	}
@@ -348,7 +348,10 @@ func (pe *PolicyEvaluator) buzzarReadList(ctx context.Context, entry string) (id
 	}
 	state, err := pe.Bot.State(ctx, roomID)
 	if err != nil {
-		if _, joinErr := pe.Bot.JoinRoom(ctx, entry, &mautrix.ReqJoinRoom{Via: via}); joinErr != nil {
+		if via == nil {
+			via = preferRoomServers("", roomID, nil)
+		}
+		if _, joinErr := pe.Bot.JoinRoom(ctx, roomID.String(), &mautrix.ReqJoinRoom{Via: via}); joinErr != nil {
 			return roomID, nil, joinErr
 		}
 		zerolog.Ctx(ctx).Info().Str("list", entry).Stringer("room_id", roomID).Msg("Joined Buzzar world ban list")
